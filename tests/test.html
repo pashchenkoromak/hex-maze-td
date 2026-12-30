@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hex Maze TD — Unit Tests</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #0b0f17; color: #e6edf3; font-family: 'Segoe UI', system-ui, sans-serif; }
+    h1 { margin: 0 0 12px; font-size: 20px; color: #38bdf8; }
+    .summary { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-weight: 700; }
+    .summary.ok { background: rgba(6, 78, 59, 0.65); border: 1px solid #34d399; color: #a7f3d0; }
+    .summary.fail { background: rgba(127, 29, 29, 0.65); border: 1px solid #f87171; color: #fecaca; }
+    .case { padding: 7px 12px; border-radius: 6px; margin-bottom: 6px; font-family: monospace; font-size: 13px; background: #111827; border: 1px solid #1f2937; }
+    .case.pass { border-left: 4px solid #34d399; }
+    .case.fail { border-left: 4px solid #f87171; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>Hex Maze TD — Тесты (HEX, TOWERS &amp; BUILD)</h1>
+  <div id="summary" class="summary">Запуск...</div>
+  <div id="results"></div>
+
+  <script src="../hex.js"></script>
+  <script src="../audio.js"></script>
+  <script src="../towers.js"></script>
+  <script src="../build.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

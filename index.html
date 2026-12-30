@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hex Maze TD — Dirty Prototype</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: rgba(18, 24, 38, 0.92);
+      --border: #2a354d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+
+    .hud {
+      position: fixed; top: 12px; left: 12px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(6px);
+      font-size: 14px; z-index: 10;
+    }
+    .stat { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+    .stat span.lbl { color: var(--muted); font-weight: 400; font-size: 12px; }
+    .gold { color: var(--warn); }
+    .lives.low { color: var(--bad); }
+    .lives { color: var(--good); }
+    .wave { color: var(--accent); }
+
+    button {
+      background: #1f2a40; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 11px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #293856; border-color: var(--accent); }
+    button.primary { background: #0ea5e9; border-color: #38bdf8; color: #04121d; }
+    button.primary:hover { background: #38bdf8; }
+    button.active { background: #991b1b; border-color: var(--bad); color: #fff; }
+    button.speed-btn.on { background: #0284c7; border-color: var(--accent); color: #fff; }
+    button.tower-btn.on { background: #1e3a5f; border-color: var(--accent); color: #fff; }
+    .speed-group, .tower-group { display: flex; gap: 3px; }
+    .tower-panel {
+      position: fixed; bottom: 12px; left: 278px; width: 245px;
+      background: var(--panel); border: 1px solid var(--accent);
+      border-radius: 10px; padding: 10px 12px; z-index: 18;
+      font-size: 13px; display: none; flex-direction: column; gap: 7px;
+      backdrop-filter: blur(6px);
+    }
+    details.stats-panel {
+      position: fixed; bottom: 12px; left: 12px; width: 256px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; z-index: 17;
+      font-size: 12px; backdrop-filter: blur(6px);
+    }
+    details.stats-panel summary { cursor: pointer; font-weight: 700; color: var(--accent); list-style: none; display: flex; justify-content: space-between; }
+    details.stats-panel summary::-webkit-details-marker { display: none; }
+    .stats-body { margin-top: 6px; max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .stats-row { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 5px; cursor: pointer; background: rgba(30,41,59,0.55); }
+    .stats-row:hover { background: rgba(56,189,248,0.2); }
+    .stats-row.sel { outline: 1px solid #fde047; background: rgba(253,224,71,0.12); }
+    .hex-stats {
+      position: fixed; bottom: 46px; right: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; color: var(--text);
+      z-index: 15; pointer-events: none; display: none; backdrop-filter: blur(6px);
+    }
+    .hex-stats.visible { display: block; }
+    .tower-panel.visible { display: flex; }
+    .tower-panel-hdr { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .tower-panel-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+
+    .toast {
+      position: fixed; top: 64px; left: 12px;
+      background: rgba(127, 29, 29, 0.92); border: 1px solid var(--bad);
+      color: #fee2e2; padding: 6px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; pointer-events: none;
+      opacity: 0; transition: opacity 0.18s; z-index: 10;
+    }
+    .toast.info { background: rgba(15, 23, 42, 0.92); border-color: var(--accent); color: var(--text); }
+    .toast.show { opacity: 1; }
+
+    details.tweak-panel {
+      position: fixed; bottom: 12px; right: 12px; width: 280px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; z-index: 20;
+      font-size: 12px; backdrop-filter: blur(6px);
+      max-height: calc(100vh - 96px); overflow-y: auto;
+    }
+    details.tweak-panel summary {
+      cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent);
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.tweak-panel summary::-webkit-details-marker { display: none; }
+    .tweak-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .tweak-row { display: flex; flex-direction: column; gap: 2px; }
+    .tweak-row label { display: flex; justify-content: space-between; color: var(--muted); }
+    .tweak-row label span.val { color: var(--text); font-family: monospace; font-weight: 600; }
+    .tweak-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .debug-overlay {
+      position: fixed; bottom: 12px; right: 12px;
+      background: rgba(0, 0, 0, 0.82); border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 12px; font-family: monospace; font-size: 12px;
+      color: #a7f3d0; z-index: 15; pointer-events: none; display: none;
+      line-height: 1.5;
+    }
+    .debug-overlay.visible { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="stat gold"><span class="lbl">Золото:</span> <span id="ui-gold">150</span></div>
+    <div class="stat lives"><span class="lbl">Время:</span> <span id="ui-time">05:00</span></div>
+    <div class="stat wave"><span class="lbl">Волна:</span> <span id="ui-wave">0</span></div>
+    <div class="stat"><span class="lbl">Путь:</span> <span id="ui-path">0</span></div>
+    <div class="stat"><span class="lbl">Seed:</span> <span id="ui-seed">1337</span></div>
+    <button id="btn-wave" class="primary">Старт волны [Space]</button>
+    <button id="btn-autowave" title="Автостарт следующей волны">Автоволна: ВЫКЛ</button>
+    <div class="tower-group" id="tower-group">
+      <button class="tower-btn on" data-type="turret">Турель 25 [Q]</button>
+      <button class="tower-btn" data-type="ring">Кольцо 45 [W]</button>
+      <button class="tower-btn" data-type="trench">Волна 55 [E]</button>
+      <button class="tower-btn" data-type="prism">Призма 70 [R]</button>
+      <button class="tower-btn" data-type="necro">Некро 400 [G]</button>
+      <button class="tower-btn" data-type="wall">Стена 20g [T]</button>
+    </div>
+    <button id="btn-sell">Продать [X]</button>
+    <button id="btn-undo" title="Отменить действие">Отменить [Ctrl+Z]</button>
+    <div class="speed-group">
+      <button class="speed-btn on" data-spd="1">1x</button>
+      <button class="speed-btn" data-spd="2">2x</button>
+      <button class="speed-btn" data-spd="3">3x</button>
+    </div>
+    <button id="btn-mute" title="Звук">🔊</button>
+    <button id="btn-seed">Новый сид</button>
+    <button id="btn-reset">Сброс</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <details class="stats-panel" id="stats-details">
+    <summary><span>📊 Урон башен</span><span>▾</span></summary>
+    <div class="stats-body" id="stats-body"></div>
+  </details>
+
+  <div id="tower-panel" class="tower-panel">
+    <div class="tower-panel-hdr"><span id="tp-title">Башня</span><button id="tp-close" style="padding:2px 7px">✕</button></div>
+    <div class="tower-panel-row"><span id="tp-dmg-lbl">Урон:</span><button id="tp-up-dmg">+Урон</button></div>
+    <div class="tower-panel-row"><span id="tp-rate-lbl">Скор.:</span><button id="tp-up-rate">+Скор.</button></div>
+    <div class="tower-panel-row" id="tp-stats" style="color:var(--muted)">Урон (волна / всего): 0 / 0</div>
+    <button id="tp-sell" class="active">Продать</button>
+  </div>
+
+  <details class="tweak-panel" id="tweak-details">
+    <summary><span>⚙ Tweak Panel</span><span>▾</span></summary>
+    <div class="tweak-body" id="tweak-body">
+      <button id="btn-copy-params">Copy Params JSON</button>
+    </div>
+  </details>
+
+  <div id="hex-stats" class="hex-stats"></div>
+  <div id="debug-overlay" class="debug-overlay"></div>
+
+  <script src="hex.js"></script>
+  <script src="audio.js"></script>
+  <script src="towers.js"></script>
+  <script src="build.js"></script>
+  <script src="decals.js"></script>
+  <script src="render.js"></script>
+  <script src="ui.js"></script>
+  <script src="swarm.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

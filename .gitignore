@@ -1,0 +1,10 @@
+# Agent configurations & workflows
+.agents/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.log
