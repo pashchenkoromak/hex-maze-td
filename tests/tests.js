@@ -114,7 +114,7 @@
   });
 
   test('TOWERS.traceTrench enforces 2-step straight windup and splits on +/-60 deg', () => {
-    HEX.initGrid(1337, { checkpointCount: 1, rockRatio: 0 });
+    HEX.initGrid(1337, { shape: 'standard', checkpointCount: 1, rockRatio: 0 });
     HEX.resize(1280, 720);
     const center = HEX.keyOf(4, 4), ch = HEX.hexes.get(center);
     // Block step 1 ahead -> must NOT turn (straightSteps < 2)

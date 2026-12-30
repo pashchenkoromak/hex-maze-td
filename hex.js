@@ -14,7 +14,10 @@ const HEX = (() => {
 
   function seededRand(seed) {
     let s = (seed >>> 0) || 1;
-    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b);
+    s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35);
+    s = ((s ^ (s >>> 16)) >>> 0) || 1;
+    return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   }
 
   function addRect(cols, rows, cutoutFn = null) {
@@ -54,7 +57,7 @@ const HEX = (() => {
     hexes.clear(); walls.clear();
     const rng = seededRand(mapSeed);
     const shapes = ['compact', 'standard', 'corridor', 'hexagon', 'notched', 'donut', 'bridges'];
-    shapeName = shapes[Math.floor(rng() * shapes.length)];
+    shapeName = shapes.includes(opts.shape) ? opts.shape : shapes[Math.floor(rng() * shapes.length)];
 
     if (shapeName === 'compact') addRect(9, 7);
     else if (shapeName === 'standard') addRect(13, 9);
